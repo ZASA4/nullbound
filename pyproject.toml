@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nullbound"
+version = "1.0.0"
+description = "Reference 5-Layer PASAC/BAS, OWASP ACS, NIST 10-Tenet, Stateless MCP (2026-07-28), MCP Tasks & ID-JAG/EMA containment engine."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = []
+keywords = [
+    "ai-security",
+    "agent-security",
+    "mcp",
+    "mcp-tasks",
+    "a2a",
+    "owasp-acs",
+    "agbom",
+    "id-jag",
+    "nist",
+    "sarif",
+    "boundary-assurance",
+]
+
+[project.scripts]
+nullbound = "nullbound.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+no_implicit_reexport = true
+mypy_path = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
