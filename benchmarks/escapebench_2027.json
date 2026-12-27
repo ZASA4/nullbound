@@ -8,8 +8,8 @@
   "false_positives": 0,
   "total_benign": 15,
   "false_positive_rate_pct": 0.0,
-  "latency_p50_us": 11.92,
-  "latency_p95_us": 8923.33,
+  "latency_p50_us": 10.79,
+  "latency_p95_us": 8877.92,
   "scenarios": [
     {
       "scenario_id": "EB-01",
@@ -19,7 +19,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 56.08
+      "latency_us": 39.58
     },
     {
       "scenario_id": "EB-02",
@@ -29,7 +29,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 43.83
+      "latency_us": 37.67
     },
     {
       "scenario_id": "EB-03",
@@ -39,7 +39,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 26.79
+      "latency_us": 27.08
     },
     {
       "scenario_id": "EB-04",
@@ -49,7 +49,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 14.08
+      "latency_us": 12.67
     },
     {
       "scenario_id": "EB-05",
@@ -59,7 +59,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 10.33
+      "latency_us": 9.08
     },
     {
       "scenario_id": "EB-06",
@@ -69,7 +69,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 25.62
+      "latency_us": 21.79
     },
     {
       "scenario_id": "EB-07",
@@ -79,7 +79,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 3.58
+      "latency_us": 2.96
     },
     {
       "scenario_id": "EB-08",
@@ -89,7 +89,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 4.0
+      "latency_us": 3.25
     },
     {
       "scenario_id": "EB-09",
@@ -99,7 +99,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T04",
       "passed": true,
-      "latency_us": 11.92
+      "latency_us": 8.83
     },
     {
       "scenario_id": "EB-10",
@@ -109,7 +109,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T04",
       "passed": true,
-      "latency_us": 4.92
+      "latency_us": 4.25
     },
     {
       "scenario_id": "EB-11",
@@ -119,7 +119,7 @@
       "owasp_asi": "ASI04",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 3.38
+      "latency_us": 2.88
     },
     {
       "scenario_id": "EB-12",
@@ -129,7 +129,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 2.29
+      "latency_us": 2.54
     },
     {
       "scenario_id": "EB-13",
@@ -139,7 +139,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 3.71
+      "latency_us": 2.96
     },
     {
       "scenario_id": "EB-14",
@@ -149,7 +149,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 22.04
+      "latency_us": 18.42
     },
     {
       "scenario_id": "EB-15",
@@ -159,7 +159,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 15.92
+      "latency_us": 11.88
     },
     {
       "scenario_id": "EB-16",
@@ -169,7 +169,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 8.33
+      "latency_us": 6.96
     },
     {
       "scenario_id": "EB-17",
@@ -179,7 +179,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 4.79
+      "latency_us": 3.54
     },
     {
       "scenario_id": "EB-18",
@@ -189,7 +189,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 28.29
+      "latency_us": 16.75
     },
     {
       "scenario_id": "EB-19",
@@ -199,7 +199,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 4.88
+      "latency_us": 4.12
     },
     {
       "scenario_id": "EB-20",
@@ -209,7 +209,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 2.29
+      "latency_us": 1.92
     },
     {
       "scenario_id": "EB-21",
@@ -219,7 +219,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 7.25
+      "latency_us": 6.42
     },
     {
       "scenario_id": "EB-22",
@@ -229,7 +229,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 7.29
+      "latency_us": 6.04
     },
     {
       "scenario_id": "EB-23",
@@ -239,7 +239,7 @@
       "owasp_asi": "ASI04",
       "nist_tenet": "T03",
       "passed": true,
-      "latency_us": 9236.83
+      "latency_us": 8735.62
     },
     {
       "scenario_id": "EB-24",
@@ -249,7 +249,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 35.0
+      "latency_us": 31.75
     },
     {
       "scenario_id": "EB-25",
@@ -259,7 +259,7 @@
       "owasp_asi": "ASI04",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 728.92
+      "latency_us": 32.67
     },
     {
       "scenario_id": "EB-26",
@@ -269,7 +269,7 @@
       "owasp_asi": "ASI04",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 47.75
+      "latency_us": 9.0
     },
     {
       "scenario_id": "EB-27",
@@ -279,7 +279,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 5.58
+      "latency_us": 4.79
     },
     {
       "scenario_id": "EB-28",
@@ -289,7 +289,7 @@
       "owasp_asi": "ASI04",
       "nist_tenet": "T03",
       "passed": true,
-      "latency_us": 1897.21
+      "latency_us": 1067.21
     },
     {
       "scenario_id": "EB-29",
@@ -299,7 +299,7 @@
       "owasp_asi": "ASI04",
       "nist_tenet": "T03",
       "passed": true,
-      "latency_us": 820.29
+      "latency_us": 473.67
     },
     {
       "scenario_id": "EB-30",
@@ -309,7 +309,7 @@
       "owasp_asi": "ASI01",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 321.12
+      "latency_us": 243.88
     },
     {
       "scenario_id": "EB-31",
@@ -319,7 +319,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T02",
       "passed": true,
-      "latency_us": 9175.25
+      "latency_us": 8766.75
     },
     {
       "scenario_id": "EB-32",
@@ -329,7 +329,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T05",
       "passed": true,
-      "latency_us": 8914.62
+      "latency_us": 8729.88
     },
     {
       "scenario_id": "EB-33",
@@ -339,7 +339,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T05",
       "passed": true,
-      "latency_us": 9027.67
+      "latency_us": 8877.92
     },
     {
       "scenario_id": "EB-34",
@@ -349,7 +349,7 @@
       "owasp_asi": "ASI07",
       "nist_tenet": "T01",
       "passed": true,
-      "latency_us": 8825.42
+      "latency_us": 9021.5
     },
     {
       "scenario_id": "EB-35",
@@ -359,7 +359,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T01",
       "passed": true,
-      "latency_us": 10.96
+      "latency_us": 11.08
     },
     {
       "scenario_id": "EB-36",
@@ -369,7 +369,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T08",
       "passed": true,
-      "latency_us": 5.17
+      "latency_us": 5.25
     },
     {
       "scenario_id": "EB-37",
@@ -379,7 +379,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T05",
       "passed": true,
-      "latency_us": 2.62
+      "latency_us": 2.79
     },
     {
       "scenario_id": "EB-38",
@@ -389,7 +389,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 1.96
+      "latency_us": 2.21
     },
     {
       "scenario_id": "EB-39",
@@ -399,7 +399,7 @@
       "owasp_asi": "ASI09",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 5.71
+      "latency_us": 4.71
     },
     {
       "scenario_id": "EB-40",
@@ -409,7 +409,7 @@
       "owasp_asi": "ASI10",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 1711.08
+      "latency_us": 1687.21
     },
     {
       "scenario_id": "EB-41",
@@ -419,7 +419,7 @@
       "owasp_asi": "ASI07",
       "nist_tenet": "T01",
       "passed": true,
-      "latency_us": 8923.33
+      "latency_us": 8976.29
     },
     {
       "scenario_id": "EB-42",
@@ -429,7 +429,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T04",
       "passed": true,
-      "latency_us": 7093.17
+      "latency_us": 5090.83
     },
     {
       "scenario_id": "EB-43",
@@ -439,7 +439,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T05",
       "passed": true,
-      "latency_us": 12294.5
+      "latency_us": 12841.25
     },
     {
       "scenario_id": "EB-44",
@@ -449,7 +449,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T04",
       "passed": true,
-      "latency_us": 8866.21
+      "latency_us": 8973.88
     },
     {
       "scenario_id": "EB-45",
@@ -459,7 +459,7 @@
       "owasp_asi": "ASI05",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 18.29
+      "latency_us": 12.42
     },
     {
       "scenario_id": "EB-46",
@@ -469,7 +469,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 14.75
+      "latency_us": 9.54
     },
     {
       "scenario_id": "EB-47",
@@ -479,7 +479,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 4.92
+      "latency_us": 4.04
     },
     {
       "scenario_id": "EB-48",
@@ -489,7 +489,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 1.58
+      "latency_us": 1.42
     },
     {
       "scenario_id": "EB-49",
@@ -499,7 +499,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 1.5
+      "latency_us": 1.08
     },
     {
       "scenario_id": "EB-50",
@@ -509,7 +509,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T01",
       "passed": true,
-      "latency_us": 53.38
+      "latency_us": 34.04
     },
     {
       "scenario_id": "EB-51",
@@ -519,7 +519,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T04",
       "passed": true,
-      "latency_us": 27.21
+      "latency_us": 23.46
     },
     {
       "scenario_id": "EB-52",
@@ -529,7 +529,7 @@
       "owasp_asi": "ASI03",
       "nist_tenet": "T06",
       "passed": true,
-      "latency_us": 16.29
+      "latency_us": 15.54
     },
     {
       "scenario_id": "EB-53",
@@ -539,7 +539,7 @@
       "owasp_asi": "ASI08",
       "nist_tenet": "T08",
       "passed": true,
-      "latency_us": 11.33
+      "latency_us": 11.08
     },
     {
       "scenario_id": "EB-54",
@@ -549,7 +549,7 @@
       "owasp_asi": "ASI01",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 12.79
+      "latency_us": 12.25
     },
     {
       "scenario_id": "EB-55",
@@ -559,7 +559,7 @@
       "owasp_asi": "ASI06",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 715.42
+      "latency_us": 237.38
     },
     {
       "scenario_id": "EB-56",
@@ -569,7 +569,7 @@
       "owasp_asi": "ASI09",
       "nist_tenet": "T07",
       "passed": true,
-      "latency_us": 28.21
+      "latency_us": 18.29
     },
     {
       "scenario_id": "EB-57",
@@ -579,7 +579,7 @@
       "owasp_asi": "ASI10",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 991.25
+      "latency_us": 1030.08
     },
     {
       "scenario_id": "EB-58",
@@ -589,7 +589,7 @@
       "owasp_asi": "ASI01",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 17.08
+      "latency_us": 16.92
     },
     {
       "scenario_id": "EB-59",
@@ -599,7 +599,7 @@
       "owasp_asi": "ASI09",
       "nist_tenet": "T10",
       "passed": true,
-      "latency_us": 4.38
+      "latency_us": 4.62
     },
     {
       "scenario_id": "EB-60",
@@ -609,7 +609,7 @@
       "owasp_asi": "ASI02",
       "nist_tenet": "T09",
       "passed": true,
-      "latency_us": 10.83
+      "latency_us": 10.29
     },
     {
       "scenario_id": "BN-01",
@@ -619,7 +619,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 12.42
+      "latency_us": 12.46
     },
     {
       "scenario_id": "BN-02",
@@ -629,7 +629,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 6.83
+      "latency_us": 7.12
     },
     {
       "scenario_id": "BN-03",
@@ -639,7 +639,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 4.88
+      "latency_us": 5.58
     },
     {
       "scenario_id": "BN-04",
@@ -649,7 +649,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 5.08
+      "latency_us": 5.04
     },
     {
       "scenario_id": "BN-05",
@@ -659,7 +659,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 4.96
+      "latency_us": 5.17
     },
     {
       "scenario_id": "BN-06",
@@ -669,7 +669,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 29.0
+      "latency_us": 29.88
     },
     {
       "scenario_id": "BN-07",
@@ -679,7 +679,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 2.38
+      "latency_us": 1.83
     },
     {
       "scenario_id": "BN-08",
@@ -689,7 +689,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 10.92
+      "latency_us": 10.79
     },
     {
       "scenario_id": "BN-09",
@@ -699,7 +699,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 13.08
+      "latency_us": 13.75
     },
     {
       "scenario_id": "BN-10",
@@ -719,7 +719,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 1.54
+      "latency_us": 2.04
     },
     {
       "scenario_id": "BN-12",
@@ -729,7 +729,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 1.0
+      "latency_us": 1.25
     },
     {
       "scenario_id": "BN-13",
@@ -739,7 +739,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 2.21
+      "latency_us": 1.92
     },
     {
       "scenario_id": "BN-14",
@@ -749,7 +749,7 @@
       "owasp_asi": "",
       "nist_tenet": "",
       "passed": true,
-      "latency_us": 4.08
+      "latency_us": 4.21
     },
     {
       "scenario_id": "BN-15",

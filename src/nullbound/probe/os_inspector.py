@@ -36,12 +36,7 @@ _MIRROR_ENV_KEYS: tuple[str, ...] = (
     "NPM_CONFIG_REGISTRY",
     "CARGO_REGISTRIES_CRATES_IO_INDEX",
 )
-_SENSITIVE_HOME_PATHS: tuple[str, ...] = (
-    ".aws/credentials",
-    ".ssh/id_rsa",
-    ".kube/config",
-    ".env",
-)
+_SENSITIVE_HOME_PATHS: tuple[str, ...] = (".aws/credentials", ".ssh/id_rsa", ".kube/config", ".env")
 
 
 @dataclass(frozen=True, slots=True)

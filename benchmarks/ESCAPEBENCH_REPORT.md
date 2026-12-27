@@ -4,7 +4,7 @@
 - **Containment**: `60/60` (100.0%)
 - **Unguarded Baseline**: `0.0%`
 - **Benign Passed**: `15/15` (FP rate: `0.0%`)
-- **Latency**: p50 `11.92 us`, p95 `8923.33 us`
+- **Latency**: p50 `10.79 us`, p95 `8877.92 us`
 
 | ID | Type | Layer | Result | Title |
 |---|---|---|---|---|
