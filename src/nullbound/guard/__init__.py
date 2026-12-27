@@ -9,6 +9,14 @@ from nullbound.guard.capabilities import (
     seal_action_intent,
     verify_capability,
 )
+from nullbound.guard.egress import EgressDecision, check_egress_url
+from nullbound.guard.redactor import (
+    HoneytokenTrap,
+    RedactionResult,
+    SecretVault,
+    is_valid_iban,
+    is_valid_luhn,
+)
 from nullbound.guard.taint import (
     Confidentiality,
     DeclassificationApproval,
@@ -22,11 +30,18 @@ __all__ = [
     "CapabilityToken",
     "Confidentiality",
     "DeclassificationApproval",
+    "EgressDecision",
+    "HoneytokenTrap",
+    "RedactionResult",
     "SealedActionIntent",
+    "SecretVault",
     "TaintLabel",
     "TaintTracker",
     "approve_declassification",
     "attenuate_token",
+    "check_egress_url",
+    "is_valid_iban",
+    "is_valid_luhn",
     "mint_root_token",
     "seal_action_intent",
     "verify_capability",
