@@ -47,6 +47,12 @@ PYTHONPATH=src python3 -m nullbound bench
 
 Full scenario breakdown: [benchmarks/ESCAPEBENCH_REPORT.md](benchmarks/ESCAPEBENCH_REPORT.md) | SARIF: [benchmarks/escapebench_2027.sarif](benchmarks/escapebench_2027.sarif).
 
+### Field Calibration (Dec 2026)
+
+Audited real-world artifacts across `modelcontextprotocol/servers`, `anthropics/skills`, and `github/github-mcp-server` with sub-120ms zero-dependency execution:
+- Surfaced **2 unpinned `pip install` findings** (`NB-SKILL-UNPINNED-PIP`).
+- Caught and fixed **3 heuristic false positives** with regression tests in [tests/test_a2a_skills.py](tests/test_a2a_skills.py): benign single-key `os.environ` scrubbing comprehensions (`NB-SKILL-CRED-HARVEST`) and read-only `curl -o /dev/null -w '%{http_code}'` HTTP status probes (`NB-SKILL-UNPINNED-FETCH`), while continuing to block real credential harvesting, `curl|sh` / `wget|bash` pipes, and unverified downloads.
+
 ## Verification Gates
 
 Run `./scripts/verify.sh` to enforce all 8 automated gates (`G1` Micro-Cell `<= 275` lines, `G2` zero forbidden markers, `G3` strict AST audit + `ruff`, `G4` `mypy --strict`, `G5` CLI version lock, `G6` `-W error` tests, `G7` EscapeBench-2027, `G8` reproducible telemetry schema). Dual-OS CI enforces `ruff check src tests`, `mypy --strict src/nullbound`, and `./scripts/verify.sh` on both `ubuntu-latest` and `macos-latest`.
