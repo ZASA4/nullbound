@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_probe = sub.add_parser("probe", help="Run BAS Layer 3 OS probe and seal check")
     p_probe.add_argument("--workspace", default=None)
+    p_probe.add_argument("--opensandbox-config", default=None)
 
     p_guard = sub.add_parser("guard", help="Run local HTTP or stdio MCP guard proxy")
     p_guard.add_argument("--serve", action="store_true")
@@ -82,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     cmd = args.command
     if cmd == "probe":
-        return cmd_probe(args.workspace)
+        return cmd_probe(args.workspace, args.opensandbox_config)
     if cmd == "guard":
         return cmd_guard(args.serve, args.mcp_stdio, args.port, args.contract, args.upstream)
     if cmd == "watch":

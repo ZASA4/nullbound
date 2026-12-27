@@ -14,8 +14,8 @@ from nullbound.bench.report import write_benchmark_artifacts
 from nullbound.crypto.ed25519 import generate_keypair
 from nullbound.guard.runtime_proxy import ProxyState, make_proxy_server, process_stdio_mcp_line
 from nullbound.identity.nist_tenets import AgentIdentityProfile, AgentRuntimeState, evaluate_nist_tenets
-from nullbound.probe.os_inspector import collect_live_snapshot, inspect_snapshot
-from nullbound.probe.seal import issue_seal_certificate
+from nullbound.probe.os_inspector import audit_opensandbox_config, collect_live_snapshot
+from nullbound.probe.seal import issue_seal_certificate, load_opensandbox_config
 from nullbound.probe.target_auditor import (
     TargetAuditReport,
     scan_agents_md,
@@ -66,12 +66,8 @@ def _dump_audit(rep: TargetAuditReport, fmt: str) -> int:
                 "finding_count": len(rep.findings),
                 "findings": [
                     {
-                        "rule_id": f.rule_id,
-                        "severity": f.severity.value,
-                        "layer": f.layer.value,
-                        "title": f.title,
-                        "detail": f.detail,
-                        "location": f.location,
+                        "rule_id": f.rule_id, "severity": f.severity.value, "layer": f.layer.value,
+                        "title": f.title, "detail": f.detail, "location": f.location,
                     }
                     for f in rep.findings
                 ],
@@ -82,23 +78,27 @@ def _dump_audit(rep: TargetAuditReport, fmt: str) -> int:
     return 0
 
 
-def cmd_probe(workspace: str | None) -> int:
+def cmd_probe(workspace: str | None, opensandbox_config: str | None = None) -> int:
     """Run live BAS Layer 3 OS probe and emit signed seal summary."""
     snap = collect_live_snapshot(Path(workspace) if workspace else Path.cwd())
-    findings = inspect_snapshot(snap)
-    seed, pub = generate_keypair()
-    cert = issue_seal_certificate(snap, "0" * 64, seed, pub)
-    _dump(
-        {
-            "status": cert.status.value,
-            "os": snap.os_name,
-            "finding_count": cert.finding_count,
-            "critical_count": cert.critical_count,
-            "rule_ids": [f.rule_id for f in findings],
-            "signer_pubkey_hex": cert.signer_pubkey_hex,
-            "signature_hex": cert.signature_hex,
-        }
+    osb_findings = (
+        audit_opensandbox_config(load_opensandbox_config(Path(opensandbox_config))) if opensandbox_config else ()
     )
+    seed, pub = generate_keypair()
+    cert = issue_seal_certificate(snap, "0" * 64, seed, pub, extra_findings=osb_findings)
+    payload: dict[str, object] = {
+        "status": cert.status.value,
+        "os": snap.os_name,
+        "finding_count": cert.finding_count,
+        "critical_count": cert.critical_count,
+        "rule_ids": [f.rule_id for f in cert.findings],
+        "signer_pubkey_hex": cert.signer_pubkey_hex,
+        "signature_hex": cert.signature_hex,
+    }
+    if opensandbox_config:
+        payload["opensandbox_config"] = opensandbox_config
+        payload["opensandbox_rule_ids"] = [f.rule_id for f in osb_findings]
+    _dump(payload)
     return 0
 
 
@@ -142,14 +142,8 @@ def cmd_watch(workspace: str, baseline_path: str | None) -> int:
             file_hashes=tuple((str(k), str(v)) for k, v in dict(old_data["files"]).items()),
         )
         drift = diff_snapshots(old, snap)
-        _dump(
-            {
-                "has_drift": drift.has_drift,
-                "added": list(drift.added),
-                "modified": list(drift.modified),
-                "deleted": list(drift.deleted),
-            }
-        )
+        _dump({"has_drift": drift.has_drift, "added": list(drift.added), "modified": list(drift.modified),
+               "deleted": list(drift.deleted)})
     else:
         _dump({"root": snap.root, "files": snap.as_dict()})
     return 0
@@ -162,29 +156,20 @@ def cmd_audit(ledger_path: str, fmt: str) -> int:
     if fmt == "sarif":
         _dump(findings_to_sarif((), tool_name="nullbound-audit"))
     else:
-        _dump(
-            {
-                "entries": len(led.entries),
-                "valid": rep.valid,
-                "verification_mode": rep.verification_mode,
-                "merkle_root_hex": rep.merkle_root_hex,
-            }
-        )
+        _dump({
+            "entries": len(led.entries), "valid": rep.valid,
+            "verification_mode": rep.verification_mode, "merkle_root_hex": rep.merkle_root_hex,
+        })
     return 0 if rep.valid else 1
 
 
 def cmd_verify(ledger_path: str) -> int:
     """Run honest offline ledger verification (tamper_evidence_only without key)."""
     rep = verify_ledger_file(Path(ledger_path))
-    _dump(
-        {
-            "valid": rep.valid,
-            "verification_mode": rep.verification_mode,
-            "entries_verified": rep.entries_verified,
-            "merkle_root_hex": rep.merkle_root_hex,
-            "reason": rep.reason,
-        }
-    )
+    _dump({
+        "valid": rep.valid, "verification_mode": rep.verification_mode,
+        "entries_verified": rep.entries_verified, "merkle_root_hex": rep.merkle_root_hex, "reason": rep.reason,
+    })
     return 0 if rep.valid else 1
 
 
@@ -234,18 +219,11 @@ def cmd_audit_nist(profile_path: str, contract_path: str | None) -> int:
         else _default_contract()
     )
     res = evaluate_nist_tenets(profile, contract, AgentRuntimeState())
-    _dump(
-        {
-            "agent_id": res.agent_id,
-            "score_pct": res.score_pct,
-            "passed_count": res.passed_count,
-            "total_count": res.total_count,
-            "checks": [
-                {"tenet_id": c.tenet_id, "passed": c.passed, "detail": c.detail}
-                for c in res.checks
-            ],
-        }
-    )
+    _dump({
+        "agent_id": res.agent_id, "score_pct": res.score_pct,
+        "passed_count": res.passed_count, "total_count": res.total_count,
+        "checks": [{"tenet_id": c.tenet_id, "passed": c.passed, "detail": c.detail} for c in res.checks],
+    })
     return 0
 
 

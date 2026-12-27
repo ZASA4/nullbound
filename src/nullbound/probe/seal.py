@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 
 from nullbound.crypto.ed25519 import sign, verify
 from nullbound.crypto.merkle import canonical_json_bytes, sha256_hex
@@ -105,3 +107,56 @@ def verify_seal_certificate(cert: SealCertificate, expected_pubkey: bytes | None
     if expected_pubkey is not None and pub != expected_pubkey:
         return False
     return verify(pub, canonical_json_bytes(cert.unsigned_payload()), sig)
+
+
+def _parse_yaml_scalar(val: str) -> object:
+    s = val.strip()
+    low = s.lower()
+    if low == "true":
+        return True
+    if low == "false":
+        return False
+    if low in {"null", "~", ""}:
+        return None
+    if len(s) >= 2 and s[0] == s[-1] and s[0] in {"'", '"'}:
+        return s[1:-1]
+    if s.startswith("[") and s.endswith("]"):
+        inner = s[1:-1].strip()
+        return [_parse_yaml_scalar(part) for part in inner.split(",") if part.strip()] if inner else []
+    try:
+        return int(s)
+    except ValueError:
+        return s
+
+
+def load_opensandbox_config(path: Path) -> dict[str, object]:
+    """Load an OpenSandbox / container posture config from JSON or simple YAML."""
+    raw = path.read_text(encoding="utf-8").strip()
+    if path.suffix.lower() == ".json" or raw.startswith("{"):
+        loaded = json.loads(raw)
+        if not isinstance(loaded, dict):
+            raise ValueError("OpenSandbox config must be a JSON/YAML mapping")
+        return {str(k): v for k, v in loaded.items()}
+    cfg: dict[str, object] = {}
+    list_key: str | None = None
+    for line in raw.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("- ") and list_key is not None:
+            existing = cfg.get(list_key)
+            if isinstance(existing, list):
+                existing.append(_parse_yaml_scalar(stripped[2:]))
+            continue
+        if ":" not in stripped:
+            continue
+        key_part, val_part = stripped.split(":", 1)
+        key = key_part.strip().strip("'\"")
+        val = val_part.strip()
+        if val == "":
+            cfg[key] = []
+            list_key = key
+        else:
+            cfg[key] = _parse_yaml_scalar(val)
+            list_key = None
+    return cfg

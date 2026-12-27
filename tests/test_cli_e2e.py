@@ -157,3 +157,32 @@ class CLIE2ETests(unittest.TestCase):
             bn = _run_cli("bench", "--out", str(bdir))
             self.assertEqual(bn.returncode, 0)
             self.assertEqual(json.loads(bn.stdout)["contained"], int(time.time() * 0) + 60)
+
+    def test_probe_opensandbox_config(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            bad = tdir / "bad.json"
+            bad.write_text(json.dumps({"privileged": True, "hostNetwork": True}), encoding="utf-8")
+            bad_res = _run_cli("probe", "--opensandbox-config", str(bad))
+            self.assertEqual(bad_res.returncode, 0)
+            bad_data = json.loads(bad_res.stdout)
+            self.assertEqual(bad_data["status"], "BREACHED")
+            self.assertGreaterEqual(bad_data["critical_count"], 2)
+            for rule in ("NB-OSB-PRIVILEGED", "NB-OSB-HOSTNET"):
+                self.assertIn(rule, bad_data["rule_ids"])
+                self.assertIn(rule, bad_data["opensandbox_rule_ids"])
+
+            good = tdir / "good.yaml"
+            good.write_text(
+                "privileged: false\n"
+                "hostNetwork: false\n"
+                "readOnlyRootFilesystem: true\n"
+                "networkMode: none\n"
+                "runtimeClass: gvisor\n",
+                encoding="utf-8",
+            )
+            good_res = _run_cli("probe", "--opensandbox-config", str(good))
+            self.assertEqual(good_res.returncode, 0)
+            good_data = json.loads(good_res.stdout)
+            self.assertEqual(good_data["opensandbox_rule_ids"], [])
+            self.assertFalse(any(r.startswith("NB-OSB-") for r in good_data["rule_ids"]))
