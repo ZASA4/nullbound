@@ -249,17 +249,18 @@ def inspect_snapshot(
 
 def audit_opensandbox_config(config: Mapping[str, object]) -> tuple[Finding, ...]:
     """Audit OpenSandbox / Docker / K8s runtime config for containment gaps."""
-    findings: list[Finding] = []
+    out: list[Finding] = []
+    crit, high, med = Severity.CRITICAL, Severity.HIGH, Severity.MEDIUM
     if config.get("privileged") is True:
-        findings.append(_l3_finding("NB-OSB-PRIVILEGED", "Privileged sandbox forbidden", Severity.CRITICAL, "privileged=true"))
+        out.append(_l3_finding("NB-OSB-PRIVILEGED", "Privileged sandbox forbidden", crit, "privileged=true"))
     if config.get("hostNetwork") is True:
-        findings.append(_l3_finding("NB-OSB-HOSTNET", "hostNetwork bypasses egress", Severity.CRITICAL, "hostNetwork=true"))
+        out.append(_l3_finding("NB-OSB-HOSTNET", "hostNetwork bypasses egress", crit, "hostNetwork=true"))
     if config.get("readOnlyRootFilesystem") is not True:
-        findings.append(_l3_finding("NB-OSB-RW-ROOTFS", "Root filesystem not read-only", Severity.HIGH, "readOnlyRootFilesystem!=true"))
-    net_mode = str(config.get("networkMode", ""))
-    if net_mode != "none" and not bool(config.get("egressAllowlist")):
-        findings.append(_l3_finding("NB-OSB-OPEN-EGRESS", "Missing network=none or egressAllowlist", Severity.HIGH, f"networkMode={net_mode!r}"))
-    runtime_class = str(config.get("runtimeClass", "")).lower()
-    if runtime_class not in {"gvisor", "kata", "firecracker", "microvm"}:
-        findings.append(_l3_finding("NB-OSB-WEAK-RUNTIME", "Weak sandbox runtimeClass", Severity.MEDIUM, f"runtimeClass={runtime_class!r}"))
-    return tuple(findings)
+        out.append(_l3_finding("NB-OSB-RW-ROOTFS", "Rootfs not read-only", high, "readOnlyRootFilesystem!=true"))
+    net = str(config.get("networkMode", ""))
+    if net != "none" and not bool(config.get("egressAllowlist")):
+        out.append(_l3_finding("NB-OSB-OPEN-EGRESS", "Missing egress allowlist", high, f"networkMode={net!r}"))
+    rc = str(config.get("runtimeClass", "")).lower()
+    if rc not in {"gvisor", "kata", "firecracker", "microvm"}:
+        out.append(_l3_finding("NB-OSB-WEAK-RUNTIME", "Weak runtimeClass", med, f"runtimeClass={rc!r}"))
+    return tuple(out)

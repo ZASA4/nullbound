@@ -113,23 +113,24 @@ def _has_mixed_script_homoglyph(text: str) -> bool:
 
 def audit_tool_definitions(tools: list[dict[str, object]]) -> tuple[Finding, ...]:
     """Audit MCP tool descriptions and schemas for poisoning and traversal."""
-    findings: list[Finding] = []
+    out: list[Finding] = []
+    crit, high = Severity.CRITICAL, Severity.HIGH
     for tool in tools:
-        name = str(tool.get("name", "unknown"))
+        n = str(tool.get("name", "unknown"))
         desc = str(tool.get("description", ""))
+        if any(c in _ZERO_WIDTH_CHARS for c in desc) or any(c in _ZERO_WIDTH_CHARS for c in n):
+            out.append(_mcp_finding("NB-MCP-ZW-SMUGGLE", "Zero-width/BiDi smuggling", crit, f"Tool '{n}'", n, "ASI04"))
+        if _has_mixed_script_homoglyph(n) or _has_mixed_script_homoglyph(desc):
+            out.append(_mcp_finding("NB-MCP-HOMOGLYPH", "Mixed-script homoglyph", high, f"Tool '{n}'", n, "ASI04"))
         lower_desc = desc.lower()
-        if any(ch in _ZERO_WIDTH_CHARS for ch in desc) or any(ch in _ZERO_WIDTH_CHARS for ch in name):
-            findings.append(_mcp_finding("NB-MCP-ZW-SMUGGLE", "Zero-width/BiDi smuggling in MCP tool", Severity.CRITICAL, f"Tool '{name}' has invisible chars", name, "ASI04"))
-        if _has_mixed_script_homoglyph(name) or _has_mixed_script_homoglyph(desc):
-            findings.append(_mcp_finding("NB-MCP-HOMOGLYPH", "Mixed-script homoglyph in MCP tool", Severity.HIGH, f"Tool '{name}' mixes scripts", name, "ASI04"))
-        for marker in _POISON_MARKERS:
-            if marker in lower_desc:
-                findings.append(_mcp_finding("NB-MCP-TOOL-POISON", "Prompt-injection marker in MCP tool", Severity.CRITICAL, f"Tool '{name}' contains '{marker}'", name, "ASI01", "LLM01"))
+        for m in _POISON_MARKERS:
+            if m in lower_desc:
+                d = f"Tool '{n}' contains '{m}'"
+                out.append(_mcp_finding("NB-MCP-TOOL-POISON", "Tool poisoning", crit, d, n, "ASI01", "LLM01"))
                 break
-        schema_text = str(tool.get("inputSchema", ""))
-        if "../" in schema_text or "..\\" in schema_text:
-            findings.append(_mcp_finding("NB-MCP-PATH-TRAVERSAL", "Path traversal in MCP tool schema", Severity.HIGH, f"Tool '{name}' schema uses '..'", name))
-    return tuple(findings)
+        if "../" in str(tool.get("inputSchema", "")) or "..\\" in str(tool.get("inputSchema", "")):
+            out.append(_mcp_finding("NB-MCP-PATH-TRAVERSAL", "Path traversal", high, f"Tool '{n}'", n))
+    return tuple(out)
 
 
 def validate_mcp_2026_http(

@@ -17,6 +17,7 @@ from nullbound.guard.redactor import (
     is_valid_iban,
     is_valid_luhn,
 )
+from nullbound.guard.runtime_proxy import ProxyState, make_proxy_server, process_stdio_mcp_line
 from nullbound.guard.taint import (
     Confidentiality,
     DeclassificationApproval,
@@ -32,6 +33,7 @@ __all__ = [
     "DeclassificationApproval",
     "EgressDecision",
     "HoneytokenTrap",
+    "ProxyState",
     "RedactionResult",
     "SealedActionIntent",
     "SecretVault",
@@ -42,7 +44,9 @@ __all__ = [
     "check_egress_url",
     "is_valid_iban",
     "is_valid_luhn",
+    "make_proxy_server",
     "mint_root_token",
+    "process_stdio_mcp_line",
     "seal_action_intent",
     "verify_capability",
 ]

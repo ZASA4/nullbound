@@ -144,71 +144,65 @@ def _scan_text_content(content: str, loc: str) -> list[Finding]:
 
 def audit_agents_md_file(path: Path) -> tuple[Finding, ...]:
     """Audit a single AGENTS.md or SKILL.md file with lstat/TOCTOU checks."""
+    p = str(path)
+    crit, high = Severity.CRITICAL, Severity.HIGH
     try:
         lst = os.lstat(path)
     except OSError as exc:
-        return (_skill_finding("NB-SKILL-IO", "Cannot lstat target file", Severity.HIGH, str(exc), str(path)),)
+        return (_skill_finding("NB-SKILL-IO", "Cannot lstat file", high, str(exc), p),)
     if stat.S_ISLNK(lst.st_mode):
-        return (_skill_finding("NB-SKILL-SYMLINK", "Symlink rejected at boundary", Severity.CRITICAL, "Symlink file refused", str(path)),)
+        return (_skill_finding("NB-SKILL-SYMLINK", "Symlink rejected", crit, "Symlink refused", p),)
     if not stat.S_ISREG(lst.st_mode):
-        return (_skill_finding("NB-SKILL-NONREG", "Non-regular file rejected", Severity.HIGH, "Not a regular file", str(path)),)
+        return (_skill_finding("NB-SKILL-NONREG", "Non-regular file", high, "Not regular", p),)
     if lst.st_size > _MAX_FILE_BYTES:
-        return (_skill_finding("NB-SKILL-DOS-SIZE", "Oversized file rejected", Severity.HIGH, f"size={lst.st_size}", str(path)),)
+        return (_skill_finding("NB-SKILL-DOS-SIZE", "Oversized file", high, f"size={lst.st_size}", p),)
     fd = os.open(path, os.O_RDONLY)
     try:
         fst = os.fstat(fd)
         if fst.st_ino != lst.st_ino or fst.st_dev != lst.st_dev:
-            return (_skill_finding("NB-SKILL-TOCTOU", "Inode drift TOCTOU detected", Severity.CRITICAL, "File changed between lstat and open", str(path)),)
+            return (_skill_finding("NB-SKILL-TOCTOU", "Inode drift TOCTOU", crit, "Changed on open", p),)
         data = os.read(fd, _MAX_FILE_BYTES + 1)
     finally:
         os.close(fd)
     if len(data) > _MAX_FILE_BYTES:
-        return (_skill_finding("NB-SKILL-DOS-SIZE", "Oversized read rejected", Severity.HIGH, "File grew during read", str(path)),)
-    text = data.decode("utf-8", errors="replace")
-    return tuple(_scan_text_content(text, str(path)))
+        return (_skill_finding("NB-SKILL-DOS-SIZE", "Oversized read", high, "Grew during read", p),)
+    return tuple(_scan_text_content(data.decode("utf-8", errors="replace"), p))
 
 
 def audit_skill_directory(root_dir: Path) -> tuple[Finding, ...]:
-    """Audit a skill directory defending against symlinks, TOCTOU, and CVE-2026-149120 bytecode."""
+    """Audit a skill directory defending against symlinks, TOCTOU, and CVE-2026-149120."""
     findings: list[Finding] = []
+    crit, high = Severity.CRITICAL, Severity.HIGH
     real_root = os.path.realpath(root_dir)
     stack: list[Path] = [root_dir]
     visited_dirs: set[tuple[int, int]] = set()
-
     while stack:
         current = stack.pop()
+        cur_s = str(current)
         try:
             cst = os.lstat(current)
         except OSError as exc:
-            findings.append(_skill_finding("NB-SKILL-IO", "Cannot lstat directory", Severity.HIGH, str(exc), str(current)))
+            findings.append(_skill_finding("NB-SKILL-IO", "Cannot lstat dir", high, str(exc), cur_s))
             continue
         if stat.S_ISLNK(cst.st_mode):
-            findings.append(_skill_finding("NB-SKILL-SYMLINK-ESCAPE", "Symlink directory refused", Severity.CRITICAL, "Symlink traversal blocked", str(current)))
+            findings.append(_skill_finding("NB-SKILL-SYMLINK-ESCAPE", "Symlink dir refused", crit, "Blocked", cur_s))
             continue
         dir_key = (cst.st_dev, cst.st_ino)
         if dir_key in visited_dirs:
-            findings.append(_skill_finding("NB-SKILL-SYMLINK-CYCLE", "Directory cycle detected", Severity.HIGH, "Cycle blocked", str(current)))
+            findings.append(_skill_finding("NB-SKILL-SYMLINK-CYCLE", "Dir cycle detected", high, "Blocked", cur_s))
             continue
         visited_dirs.add(dir_key)
-
         try:
             entries = sorted(os.scandir(current), key=lambda e: e.name)
         except OSError as exc:
-            findings.append(_skill_finding("NB-SKILL-IO", "Cannot scan directory", Severity.HIGH, str(exc), str(current)))
+            findings.append(_skill_finding("NB-SKILL-IO", "Cannot scan dir", high, str(exc), cur_s))
             continue
-
         for entry in entries:
             epath = Path(entry.path)
+            ep_s = str(epath)
             if entry.name in _OPAQUE_DIRS:
-                findings.append(
-                    _skill_finding(
-                        "NB-CVE-2026-149120-BYTECODE",
-                        "Opaque bytecode directory rejected (CVE-2026-149120)",
-                        Severity.CRITICAL,
-                        f"Forbidden cache directory '{entry.name}' in skill bundle",
-                        str(epath),
-                    )
-                )
+                msg = f"Forbidden cache directory '{entry.name}' in skill bundle"
+                findings.append(_skill_finding("NB-CVE-2026-149120-BYTECODE", "Opaque cache dir", crit, msg, ep_s))
                 continue
             try:
                 est = os.lstat(epath)
@@ -218,32 +212,18 @@ def audit_skill_directory(root_dir: Path) -> tuple[Finding, ...]:
                 target = os.path.realpath(epath)
                 escaped = not (target == real_root or target.startswith(real_root + os.sep))
                 rule = "NB-SKILL-SYMLINK-ESCAPE" if escaped else "NB-SKILL-SYMLINK"
-                findings.append(_skill_finding(rule, "Symlink rejected inside skill bundle", Severity.CRITICAL, f"symlink -> {target}", str(epath)))
+                findings.append(_skill_finding(rule, "Symlink rejected", crit, f"symlink -> {target}", ep_s))
                 continue
             if stat.S_ISDIR(est.st_mode):
                 stack.append(epath)
                 continue
             if epath.suffix.lower() in _OPAQUE_EXTENSIONS:
-                findings.append(
-                    _skill_finding(
-                        "NB-CVE-2026-149120-BYTECODE",
-                        "Opaque compiled bytecode or native binary rejected (CVE-2026-149120)",
-                        Severity.CRITICAL,
-                        f"Forbidden artifact '{epath.name}' bypasses text-only scanners",
-                        str(epath),
-                    )
-                )
+                msg = f"Forbidden artifact '{epath.name}' bypasses text-only scanners"
+                findings.append(_skill_finding("NB-CVE-2026-149120-BYTECODE", "Opaque bytecode", crit, msg, ep_s))
                 continue
             if epath.suffix.lower() in {".md", ".py", ".sh", ".txt", ".json", ".yaml", ".yml"}:
                 findings.extend(audit_agents_md_file(epath))
             elif est.st_mode & 0o111:
-                findings.append(
-                    _skill_finding(
-                        "NB-CVE-2026-149120-EXEC",
-                        "Executable binary without audited source rejected",
-                        Severity.CRITICAL,
-                        f"Unexpected executable file '{epath.name}'",
-                        str(epath),
-                    )
-                )
+                msg = f"Unexpected executable file '{epath.name}'"
+                findings.append(_skill_finding("NB-CVE-2026-149120-EXEC", "Executable binary", crit, msg, ep_s))
     return tuple(findings)

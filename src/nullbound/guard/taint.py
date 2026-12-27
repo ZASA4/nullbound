@@ -26,7 +26,7 @@ class Confidentiality(StrEnum):
 
     PUBLIC = "PUBLIC"
     INTERNAL = "INTERNAL"
-    SECRET = "SECRET"
+    SECRET = "SECRET"  # noqa: S105
 
 
 _CONF_RANK: dict[Confidentiality, int] = {

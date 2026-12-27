@@ -36,7 +36,7 @@ class ProbeAndSealTests(unittest.TestCase):
             proxy_env_keys=("HTTPS_PROXY",),
             package_mirrors=(("PIP_INDEX_URL", "https://rogue.mirror/simple"),),
             metadata_reachable=True,
-            writable_outside_workspace=("/var/tmp/shared",),
+            writable_outside_workspace=("/var/cache/shared",),
             shared_cache_dirs=("/home/u/.cache/pip",),
             seccomp_mode=0,
             no_new_privs=False,

@@ -33,13 +33,16 @@ def _check_function(
         )
 
 
-def audit_file(path: Path) -> list[str]:
+def audit_file(path: Path, *, check_annotations: bool = True) -> list[str]:
     """Audit a single Python source file and return error strings."""
     errors: list[str] = []
     source = path.read_text(encoding="utf-8")
+    for lineno, line in enumerate(source.splitlines(), start=1):
+        if len(line) > 120:
+            errors.append(f"{path}:{lineno}: line too long ({len(line)} > 120)")
     tree = ast.parse(source, filename=str(path))
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if check_annotations and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             _check_function(node, path, errors)
         elif isinstance(node, ast.ExceptHandler) and node.type is None:
             errors.append(f"{path}:{node.lineno}: bare except handler forbidden")
@@ -53,7 +56,7 @@ def audit_file(path: Path) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run AST audit across src/nullbound."""
+    """Run AST audit across src/nullbound and line-length audit across tests."""
     roots = [Path("src/nullbound")] if not argv else [Path(p) for p in argv]
     all_errors: list[str] = []
     for root in roots:
@@ -61,7 +64,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         files = [root] if root.is_file() else sorted(root.rglob("*.py"))
         for file_path in files:
-            all_errors.extend(audit_file(file_path))
+            all_errors.extend(audit_file(file_path, check_annotations=True))
+    if not argv and Path("tests").exists():
+        for file_path in sorted(Path("tests").rglob("*.py")):
+            all_errors.extend(audit_file(file_path, check_annotations=False))
     if all_errors:
         for err in all_errors:
             print(err, file=sys.stderr)

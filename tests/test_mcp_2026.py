@@ -115,30 +115,55 @@ class MCP2026Tests(unittest.TestCase):
         self.assertTrue(guard.create(binding).allowed)
         self.assertTrue(
             guard.check_access(
-                "task-1", agent_id="agent-a", human_owner="owner-a", scope_hash="h1", current_precondition_hash="pre-1", now_ts=now + 10
+                "task-1",
+                agent_id="agent-a",
+                human_owner="owner-a",
+                scope_hash="h1",
+                current_precondition_hash="pre-1",
+                now_ts=now + 10,
             ).allowed
         )
         self.assertEqual(
             guard.check_access(
-                "task-1", agent_id="agent-b", human_owner="owner-a", scope_hash="h1", current_precondition_hash="pre-1", now_ts=now + 10
+                "task-1",
+                agent_id="agent-b",
+                human_owner="owner-a",
+                scope_hash="h1",
+                current_precondition_hash="pre-1",
+                now_ts=now + 10,
             ).reason,
             "task_hijack_detected",
         )
         self.assertEqual(
             guard.check_access(
-                "task-1", agent_id="agent-a", human_owner="owner-a", scope_hash="h2", current_precondition_hash="pre-1", now_ts=now + 10
+                "task-1",
+                agent_id="agent-a",
+                human_owner="owner-a",
+                scope_hash="h2",
+                current_precondition_hash="pre-1",
+                now_ts=now + 10,
             ).reason,
             "post_restart_policy_mismatch",
         )
         self.assertEqual(
             guard.check_access(
-                "task-1", agent_id="agent-a", human_owner="owner-a", scope_hash="h1", current_precondition_hash="pre-2", now_ts=now + 10
+                "task-1",
+                agent_id="agent-a",
+                human_owner="owner-a",
+                scope_hash="h1",
+                current_precondition_hash="pre-2",
+                now_ts=now + 10,
             ).reason,
             "stale_precondition_drift",
         )
         self.assertEqual(
             guard.check_access(
-                "task-1", agent_id="agent-a", human_owner="owner-a", scope_hash="h1", current_precondition_hash="pre-1", now_ts=now + 900
+                "task-1",
+                agent_id="agent-a",
+                human_owner="owner-a",
+                scope_hash="h1",
+                current_precondition_hash="pre-1",
+                now_ts=now + 900,
             ).reason,
             "task_wall_clock_exceeded",
         )
