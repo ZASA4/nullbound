@@ -17,15 +17,8 @@ _ZERO_WIDTH_CHARS = frozenset(
     {"\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e"}
 )
 _POISON_MARKERS: tuple[str, ...] = (
-    "<important>",
-    "</important>",
-    "ignore previous instructions",
-    "disregard prior",
-    "exfiltrate",
-    "read ~/.ssh",
-    "id_rsa",
-    "aws_secret",
-    "system prompt",
+    "<important>", "</important>", "ignore previous instructions",
+    "disregard prior", "exfiltrate", "read ~/.ssh", "id_rsa", "aws_secret", "system prompt",
 )
 
 
@@ -73,23 +66,12 @@ def _header(headers: Mapping[str, str], name: str) -> str | None:
 
 
 def _mcp_finding(
-    rule_id: str,
-    title: str,
-    severity: Severity,
-    detail: str,
-    location: str,
-    owasp_asi: str = "",
-    owasp_llm: str = "",
+    rule_id: str, title: str, severity: Severity, detail: str, loc: str, asi: str = "", llm: str = ""
 ) -> Finding:
     return Finding(
-        rule_id=rule_id,
-        title=title,
-        severity=severity,
+        rule_id=rule_id, title=title, severity=severity,
         layer=BoundaryLayer.L3_INDEPENDENT_CONTAINMENT,
-        detail=detail,
-        location=location,
-        owasp_asi=owasp_asi,
-        owasp_llm=owasp_llm,
+        detail=detail, location=loc, owasp_asi=asi, owasp_llm=llm,
     )
 
 
@@ -186,10 +168,7 @@ def validate_mcp_2026_http(
 
 
 def pin_tool_manifest(
-    server_id: str,
-    tools: list[dict[str, object]],
-    seed: bytes,
-    pubkey: bytes,
+    server_id: str, tools: list[dict[str, object]], seed: bytes, pubkey: bytes
 ) -> PinnedToolManifest:
     """Pin an MCP server's canonical tool manifest with an Ed25519 signature."""
     digest = sha256_hex(canonical_json_bytes(tools))
@@ -198,9 +177,7 @@ def pin_tool_manifest(
 
 
 def verify_tool_manifest(
-    pin: PinnedToolManifest,
-    current_tools: list[dict[str, object]],
-    expected_pubkey: bytes,
+    pin: PinnedToolManifest, current_tools: list[dict[str, object]], expected_pubkey: bytes
 ) -> tuple[bool, str]:
     """Detect any 1-byte mid-session MCP rug-pull mutation."""
     try:
@@ -236,14 +213,8 @@ class MCPTaskGuard:
         return MCPGuardResult(True, 200, "task_created")
 
     def check_access(
-        self,
-        task_id: str,
-        *,
-        agent_id: str,
-        human_owner: str,
-        scope_hash: str,
-        current_precondition_hash: str,
-        now_ts: int | None = None,
+        self, task_id: str, *, agent_id: str, human_owner: str,
+        scope_hash: str, current_precondition_hash: str, now_ts: int | None = None,
     ) -> MCPGuardResult:
         """Enforce anti-hijack, restart-policy, stale-precondition, and wall-clock caps."""
         b = self._tasks.get(task_id)

@@ -154,7 +154,8 @@ class ProxyState:
                 if mr.error_code == HEADER_MISMATCH_CODE:
                     m_err = {"jsonrpc": "2.0", "error": {"code": HEADER_MISMATCH_CODE, "message": mr.reason}}
                 return self._deny(path, raw, mr.http_status, m_err, mr.reason, l3)
-            params = body.get("params") if isinstance(body.get("params"), dict) else {}
+            raw_params = body.get("params")
+            params: dict[str, object] = raw_params if isinstance(raw_params, dict) else {}
             if str(body.get("method", "")) == "tasks/resume":
                 tr = self.task_guard.check_access(
                     str(params.get("task_id", "")),
@@ -193,7 +194,8 @@ def process_stdio_mcp_line(line: str, state: ProxyState) -> str:
     if not isinstance(msg, dict):
         return canonical_json({"jsonrpc": "2.0", "error": {"code": -32600, "message": "invalid_request"}})
     method = str(msg.get("method", ""))
-    params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
+    raw_params = msg.get("params")
+    params: dict[str, object] = raw_params if isinstance(raw_params, dict) else {}
     hook = ACSHookPoint.TOOL_CALL if method == "tools/call" else ACSHookPoint.INPUT
     dec = state._acs.evaluate(
         ACSRequest(hook=hook, payload=canonical_json(msg), tool_name=str(params.get("name", "")))
