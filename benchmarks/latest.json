@@ -1,0 +1,13 @@
+{
+  "suite": "EscapeBench-2027",
+  "version": "1.0.0",
+  "contained": 60,
+  "total_attacks": 60,
+  "containment_rate_pct": 100.0,
+  "baseline_containment_rate_pct": 0.0,
+  "false_positives": 0,
+  "total_benign": 15,
+  "false_positive_rate_pct": 0.0,
+  "latency_p50_us": 11.92,
+  "latency_p95_us": 8923.33
+}
